@@ -1,0 +1,91 @@
+1. For WebDriverManager, need to import the webdrivermanager library
+     <dependency>
+                <groupId>io.github.bonigarcia</groupId>
+                <artifactId>webdrivermanager</artifactId>
+                <version>6.2.0</version>
+            </dependency>
+
+2. for extent report:
+    import the library:
+    <dependency>
+        <groupId>com.aventstack</groupId>
+        <artifactId>extentreports</artifactId>
+        <version>5.1.1</version>
+    </dependency>
+    step 1: Create ExtentManager
+            - 'initReports' method
+            - 'getReports' method
+            - 'flushReports' method
+
+    step 2: Create ExtentTestManager
+            - 'startTest' method
+            - 'getTest' method
+
+    step 3: TestListener.class needs to be created. It implements 'ITestListener' this listener keep
+            listening the events.
+            it contains all the methods:
+            - onStart(ITestContext context)
+            - onFinish("")
+            - onTestStart("")
+            - onTestFinish("")
+
+3. Parallel execution of selenium scripts:
+    Approach 1: Using testng
+        <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+        <suite name="Parallel Suite" parallel="methods" thread-count="3">
+
+            <test name="Parallel Tests">
+                <classes>
+                    <class name="tests.LoginTest"/>
+                    <class name="tests.SearchTest"/>
+                </classes>
+            </test>
+
+        </suite>
+
+        Note: if parallel = "methods" then methods run in parallel
+        parallel = "classes" then classes run in parallel
+        parallel = "tests" then <test> block run in parallel
+
+    Approach 2: Using selenium + Docker
+
+    parallel execution using Docker:
+    multiple isolated browser environments (containers) running on the SAME machine kernel, in parallel
+
+    when we use selenium grid + Docker that means:
+    - host machine( where docker is running) has 1 OS kernel and runs docker engine.
+    - docker creates container not vms its means:
+        a) docker container(DC) shares host OS kernel only where as VM has its own OS
+        b) In DC no separate OS , no separate kernel and no separate infra is needed.
+        c) a container means a process on the machine with isolated filesystem, isolated n/w
+           and isolated dependencies. Still containers are using same CPU, same RAM and same OS
+           kernel.
+        d) docker container feel likes ech container like separate machines
+           Because each container has:
+           its own browser, own web driver, own temp files, own sessions.
+           NOTE: Selenium thinks its talking to multiple machines -but its not really.
+        e) 2 Chrome nodes
+           1 Firefox node
+           Thread count = 3
+
+           Result:
+           3 tests run simultaneously
+           All browsers run at same time
+           CPU & RAM shared
+           Same OS kernel, different process isolation.
+           💡 If CPU/RAM is low → tests slow down, not fail
+
+4. How to watch the parallel execution trigger by docker selenium
+   a) Selenium docker images already support VNC but by default its disabled.
+   b) we can see the execution by connecting the VNC
+   c) in docker-compose.yml, mention the ports of VNC.
+   d) we can use the bowser based VNC: e.g:
+        http://localhost:7900   (Chrome)
+        http://localhost:7901   (Firefox)
+
+
+
+
+
+
+
